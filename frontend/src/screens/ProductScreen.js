@@ -1,12 +1,27 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import products from "../products";
+import axios from "axios";
 import { Col, Image, Row, ListGroup, Card, Button } from "react-bootstrap";
 import Rating from "../components/Rating";
 
 const ProductScreen = () => {
+  const [product, setProduct] = useState({});
+
   const { id: productId } = useParams();
 
-  const product = products.find((p) => p._id === productId);
+  useEffect(() => {
+    const fetchProduct = async (id) => {
+      const { data } = await axios.get(`/api/products/${id}`);
+
+      setProduct(data);
+    };
+
+    fetchProduct(productId);
+  }, [productId]);
+
+  if (Object.keys(product).length === 0) {
+    return <h1>Loading...</h1>;
+  }
 
   return (
     <>
